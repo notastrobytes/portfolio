@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>not_astrobytes Portfolio</title>
+    
+    <!-- FAVICON FIX: Using the direct Discord attachment URL provided by the user. -->
+    <link rel="icon" type="image/png" href="https://media.discordapp.com/attachments/1422290616976408636/1434708313760731156/Screenshot_2025-11-02_at_45558_PM-photoaidcom-cropped.png?ex=69094fbd&is=6907fe3d&hm=9b048485e7dc51f4d05348b686329d2c8600a0c7a5f4508c96b60bbfeb1747ea&=&format=webp&quality=lossless&width=1586&height=1586">
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            position: relative;
+            min-height: 100vh;
+            background-color: #000;
+
+            /* Custom Crosshair Cursor: Smaller (48x48) and centered (24 24 hotspot) */
+            cursor: url('https://media.discordapp.com/attachments/1233881524550635650/1418659804410544138/crosshair_new.png?ex=6908ef66&is=69079de6&hm=c27153597a6745270a3171286b6329d2c8600a0c7a5f4508c96b60bbfeb1747ea&=&format=webp&quality=lossless&width=48&height=48') 24 24, auto !important;
+        }
+        
+        /* Ensure all interactive elements inherit the custom cursor */
+        button, a {
+            cursor: inherit !important;
+        }
+        
+        /* Full-page background image with blur and grayscale */
+        #background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('image.png'); /* Your background image */
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(100%) blur(5px);
+            transform: scale(1.05);
+            z-index: -1;
+        }
+
+        /* --- Custom CSS for Centered Entry Animation --- */
+        #tap-to-enter-text {
+            display: inline-block; 
+            opacity: 0;
+            /* Monospace cursor width - using Sky blue color */
+            border-right: .15em solid #38bdf8; 
+            padding-right: 0.15em;
+
+            animation: 
+                text-fade-in 0.5s 1s forwards, 
+                blink-caret .75s step-end infinite 1.5s; 
+        }
+
+        /* Keyframes for text fade in */
+        @keyframes text-fade-in {
+            to { opacity: 1; }
+        }
+
+        /* Keyframes for the blinking cursor (Sky Blue) */
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #38bdf8; } /* sky-400 */
+        }
+        
+        /* Frosted Glass Effect (DARK/BLACK) */
+        .frosted-glass {
+            background-color: rgba(23, 23, 23, 0.7); 
+            backdrop-filter: blur(10px) saturate(150%); 
+            -webkit-backdrop-filter: blur(10px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Custom style for the range input thumb */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #38bdf8; /* Use sky-400 for the thumb */
+            cursor: pointer;
+            margin-top: -4px;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- 1. BACKGROUND -->
+    <div id="background-image"></div>
+    
+    <!-- 2. INTRO OVERLAY SCREEN -->
+    <div id="intro-overlay" class="fixed inset-0 bg-black bg-opacity-95 z-[60] flex flex-col items-center justify-center transition duration-500">
+        <!-- Tap to Enter Text (Uses light blue cursor) -->
+        <h2 id="tap-to-enter-text" class="text-white text-4xl sm:text-5xl font-bold">Tap to Enter</h2>
+        <p class="text-white mt-4 text-lg font-light opacity-75 animate-pulse">Click anywhere to begin</p>
+    </div>
+
+    <!-- 2.5. LOCKDOWN OVERLAY SCREEN (Starts Hidden) -->
+    <div id="lockdown-overlay" class="fixed inset-0 bg-black bg-opacity-95 z-[70] flex flex-col items-center justify-center hidden">
+        <h2 class="text-red-500 text-4xl sm:text-6xl font-extrabold tracking-widest text-center animate-pulse">
+            WEBSITE LOCKED
+        </h2>
+        <p class="text-gray-400 mt-4 text-lg font-light text-center">
+            The Website has been placed on Lockdown due to saftey concerns.
+        </p>
+    </div>
+
+    <!-- 3. MAIN CONTENT CONTAINER (Starts Hidden) -->
+    <div id="main-content" class="flex flex-col items-center w-full p-4 pt-24 pb-40 transition-opacity duration-1000 opacity-0 pointer-events-none">
+        
+        <!-- A. NEW TOP NAVIGATION BAR (Fixed) -->
+        <nav id="top-nav" class="fixed top-4 left-4 right-4 max-w-2xl mx-auto rounded-full frosted-glass z-40 p-2 shadow-2xl">
+            <div class="flex justify-between items-center h-10">
+                
+                <!-- LEFT GROUP: Icon, Name, and Status -->
+                <div class="flex items-center space-x-3 ml-2">
+                    <!-- User Icon (Uses light blue ring) -->
+                    <img src="https://cdn.discordapp.com/avatars/1396979947284729856/d09f30f8b9d84b403708742d775b3d33.webp?size=1024" 
+                         alt="not_astrobytes" 
+                         class="w-8 h-8 rounded-full object-cover ring-2 ring-sky-400/50">
+
+                    <!-- Logo/Name (Uses light blue text) -->
+                    <h1 class="text-lg font-bold tracking-wider text-sky-400 hidden sm:block">not_astrobytes</h1>
+                    
+                    <!-- Status Badge -->
+                    <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-red-600 text-white shadow-md">
+                        Developing!
+                    </span>
+                </div>
+                
+                <!-- CENTER GROUP: Navigation Links -->
+                <div class="flex space-x-6 text-sm font-medium mr-4">
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors hidden sm:block">Home</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors hidden sm:block">Projects</a>
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors hidden sm:block">Contact</a>
+                    <!-- Use an icon for Discord on mobile -->
+                    <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                        <span class="hidden sm:inline">Discord</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-5 h-5 inline sm:hidden fill-current"><path d="M400 32H48C21.49 32 0 53.49 0 80v352c0 26.51 21.49 48 48 48h352c26.51 0 48-21.49 48-48V80c0-26.51-21.49-48-48-48zm-48.97 45.42L361.64 80l-30.82 17.52L300 80l-28.84 16.32L240 80l-36.91 21.57L192 80l-27.18 15.68L120 80l-30.82 17.52L64 80v336l352 0V80l-16.97-2.58zM196.48 274.69c-2.31 1.77-5.11 3.39-8.49 4.9-3.38 1.51-7.23 2.72-11.55 3.63-4.32.91-9.28 1.36-15 1.36-5.72 0-10.68-.45-15-1.36-4.32-.91-8.17-2.12-11.55-3.63-3.38-1.51-6.18-3.13-8.49-4.9-2.31-1.77-3.46-3.82-3.46-6.16 0-2.34 1.15-4.39 3.46-6.16 2.31-1.77 5.11-3.39 8.49-4.9 3.38-1.51 7.23-2.72 11.55-3.63 4.32.91 9.28 1.36 15 1.36 5.72 0 10.68.45 15 1.36 4.32.91 8.17 2.12 11.55 3.63 3.38 1.51 6.18 3.13 8.49 4.9 2.31 1.77 3.46 3.82 3.46 6.16 0 2.34-1.15 4.39-3.46 6.16zM324.48 274.69c-2.31 1.77-5.11 3.39-8.49 4.9-3.38 1.51-7.23 2.72-11.55 3.63-4.32.91-9.28 1.36-15 1.36-5.72 0-10.68-.45-15-1.36-4.32-.91-8.17-2.12-11.55-3.63-3.38-1.51-6.18-3.13-8.49-4.9-2.31-1.77-3.46-3.82-3.46-6.16 0-2.34 1.15-4.39 3.46-6.16 2.31 1.77 5.11-3.39 8.49-4.9 3.38-1.51 7.23-2.72 11.55-3.63 4.32.91 9.28 1.36 15 1.36 5.72 0 10.68.45 15 1.36 4.32.91 8.17 2.12 11.55 3.63 3.38 1.51 6.18 3.13 8.49 4.9 2.31 1.77 3.46 3.82 3.46 6.16 0 2.34-1.15 4.39-3.46 6.16z"/></svg>
+                    </a>
+                </div>
+                
+                <!-- RIGHT GROUP: Global Play/Mute Button -->
+                <button id="global-play-button" 
+                        class="p-2 rounded-full frosted-glass border-none hover:scale-105 transition-transform duration-200 mr-2">
+                    <!-- Speaker Icon -->
+                    <svg id="speaker-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9l-2.828 2.828m7.072 0l-2.828-2.828M14.752 11.168l-3.197-2.132A1 1 0 0010 9.878v4.244a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <!-- Mute Icon (Hidden) -->
+                    <svg id="mute-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 10l-4 4m0 0l-4-4m4 4V3m0 0L8 6m4-3l4 3m0 0h4a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2h4m-4 4h16" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- B. CENTRAL PROFILE CARD (With Big Bio) -->
+        <div class="frosted-glass rounded-2xl p-8 text-center max-w-2xl mx-auto z-10 shadow-xl mt-12 mb-8 w-full">
+            
+            <!-- Uses light blue text -->
+            <h1 class="text-4xl font-extrabold mb-4 text-sky-400">not_astrobytes</h1>
+            
+            <!-- Expanded Bio -->
+            <p class="text-gray-200 text-base leading-relaxed mb-6 border-b border-white/10 pb-6">
+                I am Eshan, known online as <strong>not_astrobytes</strong>. With over five years dedicated to game development and management, I specialize in crafting high-quality, immersive experiences, particularly within the ERLC ecosystem. My expertise spans project leadership, community management, and content creation, supported by a successful career as a YouTube creator. I focus on delivering polished, engaging, and performance-driven digital products.
+            </p>
+            
+            <div class="flex items-center justify-center text-gray-300 text-sm mt-4">
+                <span class="mr-3">👁️ 4 Active Projects</span> 
+                <span>🇨🇦 Canada (PST)</span>
+            </div>
+        </div>
+        
+        <!-- C. NEW PRICING CARD - Updated with features, descriptions, and disclaimer -->
+        <div class="frosted-glass rounded-2xl p-6 max-w-2xl mx-auto z-10 shadow-xl mt-8 mb-8 w-full">
+            <h2 class="text-2xl font-bold mb-6 text-sky-400 border-b border-white/10 pb-2">Service Pricing & Features</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                
+                <!-- ER:LC Bot Price & Features -->
+                <div class="p-4 bg-white/5 rounded-xl border border-sky-400/30">
+                    <h3 class="text-xl font-semibold text-gray-100 mb-2">
+                        <span class="font-bold">ERLC Bot</span>
+                    </h3>
+                    <p class="text-3xl font-extrabold text-sky-400 mb-2">
+                        <span class="font-bold">1k</span>
+                    </p>
+                    <p class="text-xs text-gray-400 mb-4">Starting Price</p>
+                    
+                    <!-- New Description -->
+                    <p class="text-xs italic text-gray-400 mb-3">
+                        A powerful bot tailored for the ERLC community, providing core moderation and role management features.
+                    </p>
+                </div>
+                
+                <!-- Design Bot Price & Features -->
+                <div class="p-4 bg-white/5 rounded-xl border border-sky-400/30">
+                    <h3 class="text-xl font-semibold text-gray-100 mb-2">
+                        <span class="font-bold">Design Bot</span>
+                    </h3>
+                    <p class="text-3xl font-extrabold text-sky-400 mb-2">
+                        <span class="font-bold">1.2k</span>
+                    </p>
+                    <p class="text-xs text-gray-400 mb-4">Starting Price</p>
+
+                    <!-- New Description -->
+                    <p class="text-xs italic text-gray-400 mb-3">
+                        Focused on aesthetics and user experience, this bot enhances your server's look with custom embeds and interactive elements.
+                    </p>
+                </div>
+                
+                <!-- Custom Bot Price & Features -->
+                <div class="p-4 bg-white/5 rounded-xl border border-sky-400/30">
+                    <h3 class="text-xl font-semibold text-gray-100 mb-2">
+                        <span class="font-bold">Custom Bot</span>
+                    </h3>
+                    <p class="text-3xl font-extrabold text-sky-400 mb-2">
+                        <span class="font-bold">1k+</span>
+                    </p>
+                    <p class="text-xs text-gray-400 mb-4">Per Feature/Module</p>
+
+                    <!-- New Description -->
+                    <p class="text-xs italic text-gray-400 mb-3">
+                        The ultimate flexible solution, built from the ground up to perfectly fit your niche, needs, and future changes.
+                    </p>
+                </div>
+                
+            </div>
+            
+            <!-- Disclaimer -->
+            <p class="text-center text-sm text-red-400/80 mt-6 pt-4 border-t border-white/10">
+                Disclaimer: Prices listed are starting estimates. Final pricing may change based on the complexity, scale, and specific feature requirements of your project. Please reach out for a custom quote.
+            </p>
+        </div>
+        
+        <!-- E. NEW TESTIMONIALS SECTION -->
+        <div class="frosted-glass rounded-2xl p-6 max-w-2xl mx-auto z-10 shadow-xl mt-8 mb-8 w-full">
+            <h2 class="text-2xl font-bold mb-6 text-sky-400 border-b border-white/10 pb-2 text-center">Trusted By Clients</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Testimonial 1 -->
+                <div class="bg-white/5 rounded-xl p-4 border border-gray-700 hover:border-sky-400/50 transition duration-300">
+                    <div class="flex items-center mb-3">
+                        <!-- Avatar placeholder -->
+                        <img src="https://cdn.discordapp.com/avatars/993027273718517801/a_13baf3b55285bd8a8884ef24eaf51b6b.gif?size=1024&animated=true" 
+                             alt="Client Avatar" 
+                             class="w-10 h-10 rounded-full object-cover mr-4 ring-1 ring-sky-400">
+                        <div>
+                            <p class="font-semibold text-gray-100">Duckie</p>
+                            <p class="text-xs text-gray-400">Owner, Palmb Beach RP</p>
+                        </div>
+                    </div>
+                    <p class="text-sm italic text-gray-300">
+                        "The ERLC bot was integrated flawlessly. not_astrobytes delivered on time, and the quality of the code is top-tier. Loved it!"
+                    </p>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-white/5 rounded-xl p-4 border border-gray-700 hover:border-sky-400/50 transition duration-300">
+                    <div class="flex items-center mb-3">
+                        <!-- Avatar placeholder -->
+                        <img src="https://cdn.discordapp.com/avatars/740998125484900382/a39188579fa7c8eef845fa6ca15d2d49.webp?size=1024" 
+                             alt="Client Avatar" 
+                             class="w-10 h-10 rounded-full object-cover mr-4 ring-1 ring-sky-400">
+                        <div>
+                            <p class="font-semibold text-gray-100">Flora</p>
+                            <p class="text-xs text-gray-400">Executive, Saturn Studios</p>
+                        </div>
+                    </div>
+                    <p class="text-sm italic text-gray-300">
+                        "Custom requests were handled with impressive professionalism. The design bot transformed our server aesthetics overnight. Highly recommended for complex projects."
+                    </p>
+                </div>
+                
+                <!-- Testimonial 3 (Hidden on small screen, appears on desktop as a wide card) -->
+                <div class="bg-white/5 rounded-xl p-4 border border-gray-700 hover:border-sky-400/50 transition duration-300 md:col-span-2 hidden sm:block">
+                    <div class="flex items-center mb-3">
+                        <!-- Avatar placeholder -->
+                        <img src="https://cdn.discordapp.com/avatars/1280634469211967500/f208cf4e0185699741031e0ca3108c3b.webp?size=1024" 
+                             alt="Client Avatar" 
+                             class="w-10 h-10 rounded-full object-cover mr-4 ring-1 ring-sky-400">
+                        <div>
+                            <p class="font-semibold text-gray-100">Zidii2</p>
+                            <p class="text-xs text-gray-400">Owner, Tide Customs & Bayside RP</p>
+                        </div>
+                    </div>
+                    <p class="text-sm italic text-gray-300">
+                        "The communication was excellent throughout the entire process. He helped me define the features for my ERLC bot and delivered a bot that exceeded my expectations in functionality and asthetics."
+                    </p>
+                </div>
+
+            </div>
+            
+            <!-- Link to more testimonials (Placeholder for future) -->
+            <p class="text-center text-sm text-sky-400/80 mt-6 pt-4 border-t border-white/10">
+                <a href="#" class="hover:underline transition-colors"></a>
+            </p>
+        </div>
+        
+        <!-- F. NEW CONTACT ME SECTION -->
+        <div class="frosted-glass rounded-2xl p-6 max-w-2xl mx-auto z-10 shadow-xl mt-8 mb-24 w-full">
+            <h2 class="text-2xl font-bold mb-6 text-sky-400 border-b border-white/10 pb-2 text-center">Contact Me</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                
+                <!-- Discord Server Link -->
+                <a href="https://discord.gg/AJVApHWq48" target="_blank" class="flex flex-col items-center justify-center p-6 bg-sky-400/10 rounded-xl border border-sky-400/50 hover:bg-sky-400/20 transition duration-300 group">
+                    <!-- Discord Icon (SVG) -->
+                    <svg xmlns="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/discord-white-icon.png" viewBox="0 0 448 512" class="w-8 h-8 mb-2 fill-sky-400 group-hover:scale-110 transition duration-300"><path d="M400 32H48C21.49 32 0 53.49 0 80v352c0 26.51 21.49 48 48 48h352c26.51 0 48-21.49 48-48V80c0-26.51-21.49-48-48-48zm-48.97 45.42L361.64 80l-30.82 17.52L300 80l-28.84 16.32L240 80l-36.91 21.57L192 80l-27.18 15.68L120 80l-30.82 17.52L64 80v336l352 0V80l-16.97-2.58zM196.48 274.69c-2.31 1.77-5.11 3.39-8.49 4.9-3.38 1.51-7.23 2.72-11.55 3.63-4.32.91-9.28 1.36-15 1.36-5.72 0-10.68-.45-15-1.36-4.32-.91-8.17-2.12-11.55-3.63-3.38-1.51-6.18-3.13-8.49-4.9-2.31-1.77-3.46-3.82-3.46-6.16 0-2.34 1.15-4.39 3.46-6.16 2.31 1.77 5.11-3.39 8.49-4.9 3.38-1.51 7.23-2.72 11.55-3.63 4.32.91 9.28 1.36 15 1.36 5.72 0 10.68.45 15 1.36 4.32.91 8.17 2.12 11.55 3.63 3.38 1.51 6.18 3.13 8.49 4.9 2.31 1.77 3.46 3.82 3.46 6.16 0 2.34-1.15 4.39-3.46 6.16zM324.48 274.69c-2.31 1.77-5.11 3.39-8.49 4.9-3.38 1.51-7.23 2.72-11.55 3.63-4.32.91-9.28 1.36-15 1.36-5.72 0-10.68-.45-15-1.36-4.32-.91-8.17-2.12-11.55-3.63-3.38-1.51-6.18-3.13-8.49-4.9-2.31-1.77-3.46-3.82-3.46-6.16 0-2.34 1.15-4.39 3.46-6.16 2.31 1.77 5.11-3.39 8.49-4.9 3.38-1.51 7.23-2.72 11.55-3.63 4.32.91 9.28 1.36 15 1.36 5.72 0 10.68.45 15 1.36 4.32.91 8.17 2.12 11.55 3.63 3.38 1.51 6.18 3.13 8.49 4.9 2.31 1.77 3.46 3.82 3.46 6.16 0 2.34-1.15 4.39-3.46 6.16z"/></svg>
+                    <p class="text-2xl font-bold text-sky-400">Join My Server</p>
+                    <p class="text-sm text-gray-400">Direct Contact & Support</p>
+                </a>
+                
+                <!-- Email Link -->
+                <a href="mailto:not.astrobytes@gmail.com" class="flex flex-col items-center justify-center p-6 bg-white/5 rounded-xl border border-gray-700 hover:border-sky-400/50 transition duration-300 group">
+                    <!-- Email Icon (Lucide/Simple SVG) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2 text-gray-200 group-hover:text-sky-400 group-hover:scale-110 transition duration-300" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                    <p class="text-2xl font-bold text-gray-200">Send an Email</p>
+                    <p class="text-sm text-gray-400">not.astrobytes@gmail.com</p>
+                </a>
+            </div>
+        </div>
+
+
+        <!-- D. MUSIC PLAYER CARD (Fixed, bottom) - RESTRUCTURED FOR ALIGNMENT -->
+        <div class="fixed bottom-8 w-[calc(100%-4rem)] max-w-2xl mx-auto frosted-glass rounded-2xl p-4 flex flex-col space-y-3 z-20 shadow-xl">
+            
+            <!-- Top Row: Avatar, Track Info, Controls -->
+            <div class="flex items-center justify-between space-x-4">
+                
+                <!-- Avatar & Track Info Group -->
+                <div class="flex items-center space-x-4 flex-shrink-0">
+                    <!-- Avatar -->
+                    <img id="player-avatar" src="https://cdn.discordapp.com/avatars/1396979947284729856/d09f30f8b9d84b403708742d775b3d33.webp?size=1024" 
+                         alt="Current Track Avatar" 
+                         class="w-12 h-12 rounded-full object-cover border border-white/20">
+                    
+                    <!-- Track Info -->
+                    <div class="min-w-0">
+                        <p id="track-title" class="text-sm font-medium text-gray-100 truncate">Loading...</p>
+                        <p id="track-artist" class="text-xs text-gray-400 truncate">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center space-x-4">
+                    <!-- Skip Backward (Placeholder) -->
+                    <button class="text-gray-300 hover:text-white transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.893a1 1 0 000 1.786l3.68 2.453a1 1 0 001.55-0.84v-4.906a1 1 0 00-1.55-0.84l-3.68 2.453z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.893a1 1 0 000 1.786l3.68 2.453a1 1 0 001.55-0.84v-4.906a1 1 0 00-1.55-0.84l-3.68 2.453z" />
+                        </svg>
+                    </button>
+                    
+                    <!-- Play/Pause (Uses light blue background) -->
+                    <button id="player-play-pause-button" class="p-2 rounded-full bg-sky-400 text-gray-900 hover:scale-105 transition-transform duration-200">
+                        <!-- Play Icon -->
+                        <svg id="player-play-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.878v4.244a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        </svg>
+                        <!-- Pause Icon (Hidden) -->
+                        <svg id="player-pause-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </button>
+                    
+                    <!-- Skip Forward (Placeholder) -->
+                    <button id="next-track-button" class="text-gray-300 hover:text-white transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12.067 12.893a1 1 0 000 1.786l-3.68 2.453a1 1 0 00-1.55-0.84V9.48a1 1 0 001.55-0.84l3.68 2.453z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12.067 12.893a1 1 0 000 1.786l-3.68 2.453a1 1 0 00-1.55-0.84V9.48a1 1 0 001.55-0.84l3.68 2.453z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Bottom Row: Progress Bar and Time Stamps (Now properly aligned within the card) -->
+            <div class="flex items-center space-x-2 text-xs text-gray-400 pt-2">
+                <span id="current-time">0:00</span>
+                <!-- progress-bar is now within the flow and centered -->
+                <input type="range" id="progress-bar" class="flex-grow h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer" value="0" min="0" max="100">
+                <span id="total-time">0:00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. AUDIO ELEMENT (No source initially, managed by JS) -->
+    <audio id="riptide-audio" preload="auto" loop>
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // --- CONFIGURATION ---
+        // Set to true to activate lockdown mode, displaying a maintenance screen.
+        // Set to false for normal website operation with the "Tap to Enter" screen.
+        const LOCKDOWN = false; 
+
+        const audio = document.getElementById('riptide-audio');
+        const globalPlayButton = document.getElementById('global-play-button');
+        const speakerIcon = document.getElementById('speaker-icon');
+        const muteIcon = document.getElementById('mute-icon');
+
+        const playerPlayPauseButton = document.getElementById('player-play-pause-button');
+        const playerPlayIcon = document.getElementById('player-play-icon');
+        const playerPauseIcon = document.getElementById('player-pause-icon');
+        const nextTrackButton = document.getElementById('next-track-button');
+
+        const trackTitle = document.getElementById('track-title');
+        const trackArtist = document.getElementById('track-artist');
+        const currentTimeSpan = document.getElementById('current-time');
+        const totalTimeSpan = document.getElementById('total-time');
+        const progressBar = document.getElementById('progress-bar');
+        const mainContent = document.getElementById('main-content');
+        const introOverlay = document.getElementById('intro-overlay');
+        const lockdownOverlay = document.getElementById('lockdown-overlay'); // New element reference
+
+        const tracklist = [
+            { title: "Riptide", artist: "Vance Joy", file: "music.mp3" },
+            { title: "Superpowers", artist: "Daniel Caesar", file: "music2.mp3" }
+            // If you want continuous loop, uncomment the Riptide entry again or modify the ended logic
+        ];
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let isMuted = true; 
+
+        // Utility function to format time (e.g., 120s -> 2:00)
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+        }
+        
+        // Function to load track source and update UI
+        function loadTrack(index) {
+            const track = tracklist[index];
+            audio.src = track.file;
+            trackTitle.textContent = track.title;
+            trackArtist.textContent = track.artist;
+            audio.load();
+        }
+
+        // Update the UI state of the play/pause buttons
+        function updatePlayPauseIcons() {
+            if (isPlaying) {
+                playerPlayIcon.classList.add('hidden');
+                playerPauseIcon.classList.remove('hidden');
+            } else {
+                playerPlayIcon.classList.remove('hidden');
+                playerPauseIcon.classList.add('hidden');
+            }
+        }
+
+        // Update the UI state of the global speaker/mute button
+        function updateGlobalMuteIcon() {
+            if (isMuted) {
+                speakerIcon.classList.add('hidden');
+                muteIcon.classList.remove('hidden');
+            } else {
+                speakerIcon.classList.remove('hidden');
+                muteIcon.classList.add('hidden');
+            }
+        }
+        
+        // Initial setup on load
+        window.onload = function() {
+            loadTrack(currentTrackIndex); // Load the first track (Riptide)
+            audio.volume = 0; 
+            isMuted = true;
+            updateGlobalMuteIcon();
+            
+            // LOCKDOWN CHECK: If true, show the lockdown screen and hide everything else.
+            if (LOCKDOWN) {
+                introOverlay.style.display = 'none';
+                mainContent.classList.add('opacity-0', 'pointer-events-none');
+                lockdownOverlay.classList.remove('hidden');
+                lockdownOverlay.classList.add('opacity-100');
+                
+                // Stop any further script execution for interactive elements
+                return;
+            }
+            
+            // If NOT in lockdown, ensure lockdown overlay is hidden
+            lockdownOverlay.classList.add('hidden');
+        };
+
+        // INTRO OVERLAY CLICK (Main entry point)
+        introOverlay.addEventListener('click', () => {
+            // Check for lockdown again (safety)
+            if (LOCKDOWN) return; 
+            
+            // 1. Hide the overlay
+            introOverlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => { introOverlay.style.display = 'none'; }, 500); 
+
+            // 2. Show Main Content
+            mainContent.classList.remove('opacity-0', 'pointer-events-none');
+            mainContent.classList.add('opacity-100');
+
+            // 3. Start the music (unmuted by default on first interaction)
+            audio.volume = 1; 
+            isMuted = false;
+            updateGlobalMuteIcon();
+
+            audio.play()
+                .then(() => {
+                    isPlaying = true;
+                    updatePlayPauseIcons();
+                })
+                .catch(error => console.error("Audio playback failed:", error));
+        });
+
+        // GLOBAL PLAY/MUTE BUTTON (Top-right of nav bar)
+        globalPlayButton.addEventListener('click', (event) => {
+            if (LOCKDOWN) return; 
+            event.stopPropagation();
+            if (isMuted) {
+                // Unmute and play
+                audio.volume = 1;
+                isMuted = false;
+                audio.play().then(() => {
+                    isPlaying = true;
+                    updatePlayPauseIcons();
+                }).catch(e => console.error("Autoplay prevented:", e));
+            } else {
+                // Mute and pause
+                audio.volume = 0;
+                isMuted = true;
+                audio.pause();
+                isPlaying = false;
+                updatePlayPauseIcons();
+            }
+            updateGlobalMuteIcon();
+        });
+
+        // MUSIC PLAYER PLAY/PAUSE BUTTON (Bottom bar)
+        playerPlayPauseButton.addEventListener('click', () => {
+            if (LOCKDOWN) return; 
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                // If globally muted, unmute first 
+                if (isMuted) {
+                    audio.volume = 1;
+                    isMuted = false;
+                    updateGlobalMuteIcon();
+                }
+                audio.play().catch(e => console.error("Autoplay prevented:", e));
+            }
+            isPlaying = !isPlaying; 
+            updatePlayPauseIcons();
+        });
+
+        // Next Track Button
+        nextTrackButton.addEventListener('click', () => {
+            if (LOCKDOWN) return; 
+            audio.pause(); 
+            // Switch to the next track, wrapping around if needed
+            currentTrackIndex = (currentTrackIndex + 1) % tracklist.length; 
+            loadTrack(currentTrackIndex);
+            
+            // Auto-play the next song if it was unmuted
+            if (!isMuted) {
+                audio.play().catch(e => console.error("Autoplay next track prevented:", e));
+                isPlaying = true;
+            } else {
+                isPlaying = false;
+            }
+            updatePlayPauseIcons();
+        });
+
+        // Audio Event Listeners for seamless state tracking
+
+        // When a track finishes, load and play the next one
+        audio.addEventListener('ended', () => {
+            if (LOCKDOWN) return; 
+            currentTimeSpan.textContent = formatTime(0); 
+            progressBar.value = 0;
+            
+            // Switch to the next track, wrapping around if needed
+            currentTrackIndex = (currentTrackIndex + 1) % tracklist.length; 
+            loadTrack(currentTrackIndex);
+            
+            // Auto-play the next song if it was playing/unmuted
+            if (!isMuted) {
+                audio.play().catch(e => console.error("Autoplay next track prevented:", e));
+                isPlaying = true;
+            } else {
+                isPlaying = false;
+                updatePlayPauseIcons();
+            }
+        });
+
+        // Update progress bar and current time
+        audio.addEventListener('timeupdate', () => {
+            if (LOCKDOWN) return; 
+            if (isNaN(audio.duration)) return;
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressBar.value = progress;
+            currentTimeSpan.textContent = formatTime(audio.currentTime);
+        });
+
+        // When audio metadata is loaded (to get total duration)
+        audio.addEventListener('loadedmetadata', () => {
+            if (LOCKDOWN) return; 
+            if (isNaN(audio.duration)) return;
+            totalTimeSpan.textContent = formatTime(audio.duration);
+            progressBar.max = 100; // Keep max at 100 for percentage control
+            
+            // Reset time display when a new track loads
+            currentTimeSpan.textContent = formatTime(0);
+            progressBar.value = 0;
+        });
+
+        // Seek functionality for the progress bar
+        progressBar.addEventListener('input', () => {
+            if (LOCKDOWN) return; 
+            const seekTime = (progressBar.value / 100) * audio.duration;
+            audio.currentTime = seekTime;
+        });
+
+    </script>
+</body>
+</html>
